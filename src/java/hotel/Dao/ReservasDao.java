@@ -22,6 +22,7 @@ import java.util.List;
  * @author jusca
  */
 public class ReservasDao {
+
     private Connection con;
     private PreparedStatement ps;
     private ResultSet rs;
@@ -30,67 +31,61 @@ public class ReservasDao {
 
     public ReservasDao() {
     }
-    
-    public void insert(ReservasVo reservas){
+
+    public void insert(ReservasVo reservas) {
         try {
             con = ConexcionDb.MySQL();
-            ps=con.prepareStatement("insert into reservas(id,idCliente,idHabitacion,fechaInici0,fechaFin) values(?,?,?,?,?)");
-            
-            ps.setInt(1,reservas.getId());
+            ps = con.prepareStatement("insert into reservas(id,idCliente,idHabitacion,fechaInici0,fechaFin) values(?,?,?,?,?)");
+
+            ps.setInt(1, reservas.getId());
             ps.setInt(2, reservas.getCliente().getIdCliente());
             ps.setInt(3, reservas.getHabitaciones().getIdHabitacion());
             ps.setDate(4, new java.sql.Date(reservas.getFechaInicio().getTime()));
             ps.setDate(5, new java.sql.Date(reservas.getFechaFin().getTime()));
-            
-        
-            int rows=ps.executeUpdate();//Ejecuta la consulta.
-            if(rows!=1)//Lanza una excepción si no se le insertó ninguna fila.
+
+            int rows = ps.executeUpdate();//Ejecuta la consulta.
+            if (rows != 1)//Lanza una excepción si no se le insertó ninguna fila.
+            {
                 throw new Exception("Error!");
-        
+            }
+
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
-    
-    public Collection<ReservasVo> findAll(){
+
+    public Collection<ReservasVo> findAll() {
         List<ReservasVo> list = new ArrayList<>();
-        
         try {
             con = ConexcionDb.MySQL();
-             ps = con.prepareStatement("SELECT * FROM reservas");
-            rs=ps.executeQuery();
-            while(rs.next()){
+            ps = con.prepareStatement("SELECT * FROM reservas");
+            rs = ps.executeQuery();
+            while (rs.next()) {
                 ReservasVo reservas = new ReservasVo();
-                
                 reservas.setId(rs.getInt("id"));
                 
-                ClienteVo cliente=clienteDao.findbyId(rs.getInt("idCliente"));
+                ClienteVo cliente = clienteDao.findById(rs.getInt("idCliente"));
                 reservas.setCliente(cliente);
                 
+               
                 HabitacionesVo habitaciones = habitacionesDao.encontrarPorId(rs.getInt("idHabitacion"));
                 reservas.setHabitaciones(habitaciones);
-                
-               reservas.setFechaInicio(rs.getTime("fechaInicio"));
+                reservas.setFechaInicio(rs.getTime("fechaInicio"));
                 reservas.setFechaFin(rs.getTime("fechaFin"));
-             //   java.sql.Date fechaInicio = rs.getDate("fechaInicio");
-             //   java.sql.Date fechaFin = rs.getDate("fechaFin");
-              /* fechaInicio = rs.getDate("fechaInicio");
-                java.sql.Date fechaFin = rs.getDate("fechaFin");
-                if (fechaInicio != null) {
-                    reservas.setFechaInicio(new java.util.Date(fechaInicio.getTime()));
-                }
-                if (fechaFin != null) {
-                    reservas.setFechaFin(new java.util.Date(fechaFin.getTime()));
-                }*/
-
                 list.add(reservas);
             }
-                    
+        } catch (Exception e) {
+            e.printStackTrace();
+        }finally {
+        try {
+            if (rs != null) rs.close();
+            if (ps != null) ps.close();
+            if (con != null) con.close();
         } catch (Exception e) {
             e.printStackTrace();
         }
-        return list;
     }
-    
-            
+
+    return list;
+    }
 }
